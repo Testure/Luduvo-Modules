@@ -25,41 +25,41 @@ function Spring.new(position: vector | number, velocity: vector | number, damper
 end
 
 function Spring.Solve(self: Spring, now: number, target: vector | number, noUpdate: boolean)
-    local deltaTime = now - self.StartTime
-    local position = self.Position
-    local velocity = self.Velocity
-    local step = self.Step
-    local damper = self.Damper
+    local Position = self.Position
+    local StartTime = self.StartTime
+    local Velocity = self.Velocity
+    local Damper = self.Damper
+    local Step = self.Step
 
-    local newPosition: vector | number, newVelocity: vector | number, newAcceleration: vector | number
+    local DeltaTime = (now - StartTime)
 
-    if damper == 1 or damper < 1 then
-        local positionDifference = position - target
-
-        if damper == 1 then
-            local C = velocity / step + positionDifference
-            local E = EMOD ^ (step * deltaTime)
-            newPosition = target + (positionDifference + C * step * deltaTime) / E
-            newVelocity = step * (C - positionDifference - C * step * deltaTime) / E
-            newAcceleration = step * step * (positionDifference - 2 * C + C * step * deltaTime) / E
-        else
-            local curve = (1 - damper * damper) ^ 0.5
-            local C = (velocity / step + damper * positionDifference) / curve
-            local E = EMOD ^ (damper * step * deltaTime)
-            local cosCurve = math.cos(curve * step * deltaTime)
-            local sinCurve = math.sin(curve * step * deltaTime)
-            newPosition = target + (positionDifference * cosCurve + C * sinCurve) / E
-            newVelocity = step + ((curve * C - damper * positionDifference) * cosCurve - (cosCurve * positionDifference + damper * C) * sinCurve) / E
-            newAcceleration = step * step * ((damper * damper * positionDifference - 2 * curve * damper * C - curve * curve * positionDifference) * curve + (damper * damper * C + 2 * curve * damper * positionDifference - curve * curve * C) * sinCurve) / E
-        end
+    local NewPos, NewVel, NewAccel
+    if Damper == 1 then
+        local PosDiffInverse = Position - target
+        local CMod = Velocity/Step + PosDiffInverse
+        local EMod = 2.718281828^(Step*DeltaTime)
+        NewPos = target + (PosDiffInverse + CMod*Step*DeltaTime)/EMod
+        NewVel = Step*(CMod - PosDiffInverse - CMod*Step*DeltaTime)/EMod
+        NewAccel = Step*Step*(PosDiffInverse-2*CMod+CMod*Step*DeltaTime)/EMod
+    elseif Damper < 1 then
+        local CirCurve = (1 - Damper*Damper)^0.5
+        local PosDiffInverse = Position - target
+        local CMod = (Velocity/Step + Damper*PosDiffInverse)/CirCurve
+        local CosCurve = math.cos(CirCurve*Step*DeltaTime)
+        local SinCurve = math.sin(CirCurve*Step*DeltaTime)
+        local EMod = 2.718281828^(Damper*Step*DeltaTime)
+        NewPos = target + (PosDiffInverse*CosCurve + CMod*SinCurve)/EMod
+        NewVel = Step * ((CirCurve*CMod - Damper*PosDiffInverse) * CosCurve-(CosCurve*PosDiffInverse+Damper*CMod)*SinCurve)/EMod
+        NewAccel = Step*Step*((Damper*Damper*PosDiffInverse-2*CirCurve*Damper*CMod-CirCurve*CirCurve*PosDiffInverse)
+            *CirCurve+(Damper*Damper*CMod+2*CirCurve*Damper*PosDiffInverse-CirCurve*CirCurve*CMod)*SinCurve)/EMod
     else
-        self.Damper = 1
+        Damper = 1
     end
 
     if not noUpdate then
-        self.Position = newPosition
-        self.Velocity = newVelocity
-        self.Acceleration = newAcceleration
+        self.Position = NewPos
+        self.Velocity = NewVel
+        self.Acceleration = NewAccel
         self.StartTime = now
     end
 end
