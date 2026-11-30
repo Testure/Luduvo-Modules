@@ -656,10 +656,10 @@ end
 CFrame.NetworkDefinition = {game.EventTable.Buffer}
 
 --[=[
-    Serializes this CFrame into a buffer string that can be easily stored in a non-code format.
+    Serializes this CFrame into a buffer that can be easily stored in a non-code format.
 
     @method Serialize
-    @return string
+    @return buffer
 ]=]
 function CFrame.Serialize(self: CFrame): buffer
     local b = buffer.create(48)
@@ -679,7 +679,7 @@ function CFrame.Serialize(self: CFrame): buffer
 end
 
 --[=[
-    Deserializes a buffer string back into a CFrame.
+    Deserializes a buffer back into a CFrame.
 
     @return CFrame
 ]=]
