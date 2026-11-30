@@ -67,7 +67,7 @@ end
     @param ... T... -- Arguments to pass to connected callbacks
 ]=]
 function Event.Fire<T...>(self: Event<T...>, ...: T...)
-    for v: EventConnection in self._connections do
+    for _,v: EventConnection in self._connections do
         if v._callback then
             local success, error = pcall(v._callback, ...)
             if not success then
