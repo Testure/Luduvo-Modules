@@ -17,6 +17,7 @@ export type Spring = typeof(setmetatable({} :: SpringInternal, Spring))
 function Spring.new(position: vector | number, velocity: vector | number, damper: number, step: number): Spring
     local self: Spring = setmetatable({}, Spring)
     self.Position = position
+    self.Velocity = velocity
     self.Acceleration = if typeof(position) == "number" then 0 else if typeof(position) == "Vector3" then Vector3.zero else Vector2.new()
     self.Damper = damper
     self.Step = step
